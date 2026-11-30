@@ -3,7 +3,7 @@
 <!-- grill-map build stamp: d525035 -->
 <!-- grill-map synced at: 52891d6 (2026-10-30) -->
 
-The territory map. A comment's why, trap and measured value go to a note here. Notes are added as they come up, or all at once with `grill-map`, which also reads hand-written notes as leads and keeps their paths.
+The territory map. A measured value, an outside constraint and the reason behind a design judgement go to a note here. Notes are added as they come up, or all at once with `grill-map`, which also reads hand-written notes as leads and keeps their paths.
 
 ## What it answers
 - **If I touch this, what else moves?** Open the territory, then follow `## Blast radius` and `## Cross-cutting invariants`.
