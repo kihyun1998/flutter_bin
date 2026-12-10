@@ -167,7 +167,9 @@ resource-directory order.
 The OS view reads one string table per field: `040904B0` (US English, Unicode)
 first, then each language `\VarFileInfo\Translation` lists, taking the first table
 that has the key. It does not say which language a value came from, and the other
-tables are not reported. Use the image view when you need every language.
+tables are not reported. A table that neither `040904B0` nor the translation list
+names is never read, so a file whose only table is such a one reads every string
+field as absent in the OS view. Use the image view when you need every language.
 
 ```dart
 for (final resource in await readPeVersionResources(path)) {
