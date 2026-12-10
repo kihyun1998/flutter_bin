@@ -101,11 +101,25 @@ flutter_bin extracts the following metadata from binary files:
 | Field | Description | Windows Source | macOS Source |
 |-------|-------------|----------------|--------------|
 | version | The version as the file states it (e.g., 10.0.26100.9711 on Windows, 3.1.4 on macOS) | Fixed file version from VS_FIXEDFILEINFO (major.minor.build.revision) | CFBundleShortVersionString, unchanged |
-| productName | The product name | ProductName | CFBundleName |
-| fileDescription | Description of the file | FileDescription | CFBundleGetInfoString |
+| productName | The product name | ProductName | CFBundleName (the bundle's short name, not CFBundleDisplayName) |
+| fileDescription | Description of the file | FileDescription | CFBundleGetInfoString (obsolete key; most bundles do not set it) |
 | legalCopyright | Copyright information | LegalCopyright | NSHumanReadableCopyright |
-| originalFilename | Original name of the file | OriginalFilename | CFBundleExecutable |
+| originalFilename | Original name of the file | OriginalFilename | CFBundleExecutable (the name of the bundle's executable) |
 | companyName | Company or developer name | CompanyName | Not typically available |
+
+On macOS each field is the nearest `Info.plist` key, and three of them do not mean
+quite what the field name says: `CFBundleName` is the bundle's short name (Finder may
+show `CFBundleDisplayName` instead), `CFBundleGetInfoString` is an obsolete key that
+few current bundles set, and `CFBundleExecutable` is the executable's name inside the
+bundle rather than the name the file was built under. Values come from the base
+`Info.plist`; localized values in `Contents/Resources/<lang>.lproj/InfoPlist.strings`
+are not read. On Windows the OS view follows MUI and can return localized strings, so
+the two platforms can differ for the same product.
+
+On Windows `version` is the numeric file version, not the `FileVersion` string,
+which is free text and can differ from it (`10.0.26100.1 (WinBuild.160101.0800)`).
+The product version is not part of this metadata. The image view below has both:
+`fixedProductVersion` and every string, `FileVersion` and `ProductVersion` included.
 
 ## Two Views of a Windows Binary
 
@@ -149,9 +163,18 @@ if (resource != null) {
 | File I/O | Delegated to `version.dll` | Two windowed reads: headers, then the resource section |
 
 An image can carry several version resources — one per language, and in principle
-one per entry name. `readPeVersionResource` returns the one the OS would pick (the
-numeric id `1` entry, else the first the directory lists);
-`readPeVersionResources` returns them all, in resource-directory order.
+one per entry name. `readPeVersionResource` returns one of them: the numeric id `1`
+entry, else the first the directory lists, and under that entry its first language.
+Win32 picks the language by the user's UI language, so for a multi-language image
+the OS view may read a different one. `readPeVersionResources` returns them all, in
+resource-directory order.
+
+The OS view reads one string table per field: `040904B0` (US English, Unicode)
+first, then each language `\VarFileInfo\Translation` lists, taking the first table
+that has the key. It does not say which language a value came from, and the other
+tables are not reported. A table that neither `040904B0` nor the translation list
+names is never read, so a file whose only table is such a one reads every string
+field as absent in the OS view. Use the image view when you need every language.
 
 ```dart
 for (final resource in await readPeVersionResources(path)) {

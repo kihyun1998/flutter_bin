@@ -2,6 +2,12 @@
 
 Status: accepted
 
+> Since 3.0.0 (#23) there is no Swift or C++ side and no method channel. What still
+> holds is that the Dart enum `BinaryFileMetadataJsonKey` is the canonical key set.
+> The two Dart readers, `WindowsVersionReader` and `MacOSInfoPlistReader`, are what
+> must match it now. The per-platform tests named below were removed with the native
+> code, and no test ties the readers to the enum yet (#38).
+
 The metadata key strings (`version`, `productName`, …) are used in three places —
 the Dart `BinaryFileMetadataJsonKey` enum, the Swift dictionary literals, and the
 Windows C++ `metadata[...]` assignments — with no compiler-enforced link between

@@ -40,10 +40,12 @@ together**. See [ADR-0002](adr/0002-dart-enum-is-canonical-channel-key-source.md
 
 ### What guards it
 
-- Dart: `test/models/binary_file_metadata_test.dart` pins the enum to the key list.
-- Windows: `windows/test/flutter_bin_plugin_test.cpp`
-  (`MetadataKeysMatchTheChannelContract`) asserts the returned key set.
-- macOS: `example/macos/RunnerTests/RunnerTests.swift` asserts the mapped fields.
+The native guards this section named were removed in 3.0.0: the Windows C++ test
+`windows/test/flutter_bin_plugin_test.cpp` no longer exists, and
+`example/macos/RunnerTests/RunnerTests.swift` is a placeholder.
+
+- Today `test/models/binary_file_metadata_test.dart` pins the enum to the key list.
+- No test ties the Dart readers' keys to the enum yet. Tracked: #38.
 
 ### Version format
 
