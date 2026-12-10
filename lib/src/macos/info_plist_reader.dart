@@ -39,11 +39,6 @@ Future<String?> readBundleIdentifier(String filePath) async =>
 /// Reads a macOS bundle's `Info.plist` in pure Dart — resolve the path, read the
 /// file with `dart:io`, and parse it (binary `bplist00` or XML) via
 /// `plist_parser`. No FFI, no native code.
-///
-/// This is the Dart port of `macos/Classes/FlutterBinPlugin.swift`: a missing
-/// or unparseable plist yields null / an empty map (matching Swift's
-/// `NSDictionary(contentsOfFile:)` returning nil), and individual absent string
-/// fields default to `''`.
 class MacOSInfoPlistReader {
   MacOSInfoPlistReader({PlistParser? parser})
       : _parser = parser ?? PlistParser();
@@ -51,20 +46,13 @@ class MacOSInfoPlistReader {
   final PlistParser _parser;
 
   /// Returns `CFBundleShortVersionString`, or null when no plist can be read.
-  String? readVersion(String filePath) {
-    final value = _load(filePath)?['CFBundleShortVersionString'];
-    return value is String ? value : null;
-  }
+  String? readVersion(String filePath) =>
+      _string(_load(filePath), 'CFBundleShortVersionString');
 
-  String? readBundleIdentifier(String filePath) {
-    final value = _load(filePath)?['CFBundleIdentifier'];
-    return value is String ? value : null;
-  }
+  String? readBundleIdentifier(String filePath) =>
+      _string(_load(filePath), 'CFBundleIdentifier');
 
-  /// Returns the metadata map. Empty when no plist can be read; absent string
-  /// fields default to `''`. `companyName` is always empty — macOS Info.plists
-  /// don't carry an equivalent field.
-  Map<String, String> readMetadata(String filePath) {
+  Map<String, String?> readMetadata(String filePath) {
     final plist = _load(filePath);
     if (plist == null) return {};
 
@@ -74,7 +62,7 @@ class MacOSInfoPlistReader {
       'fileDescription': _string(plist, 'CFBundleGetInfoString'),
       'legalCopyright': _string(plist, 'NSHumanReadableCopyright'),
       'originalFilename': _string(plist, 'CFBundleExecutable'),
-      'companyName': '',
+      'companyName': null,
     };
   }
 
@@ -105,8 +93,8 @@ class MacOSInfoPlistReader {
       bytes.length >= 8 &&
       String.fromCharCodes(bytes.sublist(0, 8)) == 'bplist00';
 
-  String _string(Map plist, String key) {
-    final value = plist[key];
-    return value is String ? value : '';
+  String? _string(Map? plist, String key) {
+    final value = plist?[key];
+    return value is String ? value : null;
   }
 }

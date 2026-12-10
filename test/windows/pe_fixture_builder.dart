@@ -174,7 +174,7 @@ Uint8List buildVersionBlock({
                   _node(
                     key: entry.key,
                     textValue: true,
-                    value: _utf16z(entry.value),
+                    value: entry.value.isEmpty ? null : _utf16z(entry.value),
                   ),
               ],
             ),

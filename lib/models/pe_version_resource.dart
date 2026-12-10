@@ -74,16 +74,17 @@ class PeVersionResource {
   /// Maps the image view onto [BinaryFileMetadata] so callers can reuse code
   /// written against the OS-view API.
   ///
-  /// `version` is [fixedFileVersion], all four parts (ADR-0005); absent strings
-  /// become `''`.
+  /// `version` is [fixedFileVersion], all four parts (ADR-0005), or null when
+  /// the resource carries no fixed file info. A string no table has is null, and
+  /// one stated empty is `''` (ADR-0006).
   BinaryFileMetadata toBinaryFileMetadata() {
     return BinaryFileMetadata(
-      version: fixedFileVersion,
-      productName: value('ProductName') ?? '',
-      fileDescription: value('FileDescription') ?? '',
-      legalCopyright: value('LegalCopyright') ?? '',
-      originalFilename: value('OriginalFilename') ?? '',
-      companyName: value('CompanyName') ?? '',
+      version: fixedFileVersion.isEmpty ? null : fixedFileVersion,
+      productName: value('ProductName'),
+      fileDescription: value('FileDescription'),
+      legalCopyright: value('LegalCopyright'),
+      originalFilename: value('OriginalFilename'),
+      companyName: value('CompanyName'),
     );
   }
 }

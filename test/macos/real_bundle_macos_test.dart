@@ -36,6 +36,6 @@ void main() {
     expect(md.version, isNotEmpty);
     expect(md.productName, isNotEmpty);
     expect(md.originalFilename, isNotEmpty);
-    expect(md.companyName, ''); // always empty on macOS
+    expect(md.companyName, isNull);
   });
 }

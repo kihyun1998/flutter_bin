@@ -19,8 +19,9 @@ class FlutterBin {
   ///
   /// [filePath] is the absolute path to the binary file.
   /// Returns a [BinaryFileMetadata] object containing available metadata.
-  /// Fields default to an empty string when the corresponding information is
-  /// not available. The `version` field is the value [getBinaryFileVersion]
+  /// A field is null when the file carries no such value and `''` when the file
+  /// states it as the empty string; a file with nothing to read yields every
+  /// field null. The `version` field is the value [getBinaryFileVersion]
   /// returns.
   Future<BinaryFileMetadata> getBinaryFileMetadata(String filePath) {
     return FlutterBinPlatform.instance.getBinaryFileMetadata(filePath);

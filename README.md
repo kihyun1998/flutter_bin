@@ -100,12 +100,19 @@ flutter_bin extracts the following metadata from binary files:
 
 | Field | Description | Windows Source | macOS Source |
 |-------|-------------|----------------|--------------|
-| version | The version as the file states it (e.g., 10.0.26100.9711 on Windows, 3.1.4 on macOS) | Fixed file version from VS_FIXEDFILEINFO (major.minor.build.revision) | CFBundleShortVersionString, unchanged |
+| version | The version as the file states it (e.g., 10.0.26100.9711 on Windows, 3.1.4 on macOS) | Fixed file version from VS_FIXEDFILEINFO (major.minor.build.revision) | CFBundleShortVersionString, unchanged (CFBundleVersion is never used in its place) |
 | productName | The product name | ProductName | CFBundleName (the bundle's short name, not CFBundleDisplayName) |
 | fileDescription | Description of the file | FileDescription | CFBundleGetInfoString (obsolete key; most bundles do not set it) |
 | legalCopyright | Copyright information | LegalCopyright | NSHumanReadableCopyright |
 | originalFilename | Original name of the file | OriginalFilename | CFBundleExecutable (the name of the bundle's executable) |
-| companyName | Company or developer name | CompanyName | Not typically available |
+| companyName | Company or developer name | CompanyName | None: always `null` |
+
+Every field is a `String?`. It is `null` when the source carries no such value (the
+key is missing, or on macOS holds something other than a string) and `''` only when
+the source states the empty string. A file with nothing to read yields a
+`BinaryFileMetadata` whose fields are all `null`; nothing throws. On Windows the OS
+view takes the first string table that has the key, and returns its value even when
+it is empty.
 
 On macOS each field is the nearest `Info.plist` key, and three of them do not mean
 quite what the field name says: `CFBundleName` is the bundle's short name (Finder may

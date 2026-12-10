@@ -12,6 +12,21 @@
     `1.2.3.4` and `1.2.3-beta` are returned as written).
   * `version` no longer has one shape across platforms. Parse it yourself to
     compare versions.
+* **BREAKING**: an absent metadata value is `null`, an empty one `''`
+  ([ADR-0006](docs/adr/0006-absent-is-null-empty-is-empty-string.md); #48).
+  * `BinaryFileMetadata`'s six fields are `String?`. `fromJson` and the
+    constructor leave an absent value `null`, where they used to fill `''`.
+  * A file with nothing to read still yields a `BinaryFileMetadata`, now with
+    every field `null`.
+  * macOS: `companyName` is always `null`, and a key holding something other
+    than a string is `null`. `version` stays `CFBundleShortVersionString` only.
+  * Windows OS view: the first string table that has a key wins, even when its
+    value is empty. It used to skip an empty value and return another
+    language's.
+  * `PeVersionResource.toBinaryFileMetadata()` reports an absent string, and an
+    absent fixed file version, as `null`.
+  * Migrate: replace checks such as `metadata.version.isNotEmpty` with a null
+    check, or `metadata.version ?? ''` to keep the old behaviour.
 * macOS: `package:flutter_bin/macos.dart` adds `readBundleIdentifier`, which
   returns a bundle's `CFBundleIdentifier` (#57). It resolves the path and parses
   the `Info.plist` the same way the metadata calls do, so a caller no longer

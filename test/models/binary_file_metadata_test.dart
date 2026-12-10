@@ -36,10 +36,32 @@ void main() {
     expect(metadata.companyName, 'val_companyName');
   });
 
-  test('fromJson defaults missing keys to empty strings', () {
+  test('fromJson reads every missing key as null', () {
     final metadata = BinaryFileMetadata.fromJson({});
 
-    expect(metadata.version, '');
-    expect(metadata.companyName, '');
+    expect(metadata.version, isNull);
+    expect(metadata.productName, isNull);
+    expect(metadata.fileDescription, isNull);
+    expect(metadata.legalCopyright, isNull);
+    expect(metadata.originalFilename, isNull);
+    expect(metadata.companyName, isNull);
+  });
+
+  test('fromJson keeps a null value as null and an empty value as empty', () {
+    final metadata = BinaryFileMetadata.fromJson({
+      BinaryFileMetadataJsonKey.version.key: null,
+      BinaryFileMetadataJsonKey.productName.key: '',
+    });
+
+    expect(metadata.version, isNull);
+    expect(metadata.productName, '');
+  });
+
+  test('the constructor leaves every field it is not given null', () {
+    final metadata = BinaryFileMetadata(productName: 'Only');
+
+    expect(metadata.productName, 'Only');
+    expect(metadata.version, isNull);
+    expect(metadata.companyName, isNull);
   });
 }

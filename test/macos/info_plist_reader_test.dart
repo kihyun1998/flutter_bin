@@ -23,11 +23,11 @@ void main() {
       expect(md.fileDescription, 'Test File Description');
       expect(md.legalCopyright, '© 2026 Test Company');
       expect(md.originalFilename, 'test');
-      expect(md.companyName, ''); // never populated on macOS
+      expect(md.companyName, isNull);
     });
   }
 
-  test('absent string fields default to empty strings', () async {
+  test('absent string fields are null', () async {
     final bundle = bundleFrom('partial_xml.plist');
 
     expect(await plugin.getBinaryFileVersion(bundle), '9.9');
@@ -35,10 +35,47 @@ void main() {
     final md = await plugin.getBinaryFileMetadata(bundle);
     expect(md.version, '9.9');
     expect(md.productName, 'Partial Product');
-    expect(md.fileDescription, '');
-    expect(md.legalCopyright, '');
-    expect(md.originalFilename, '');
-    expect(md.companyName, '');
+    expect(md.fileDescription, isNull);
+    expect(md.legalCopyright, isNull);
+    expect(md.originalFilename, isNull);
+    expect(md.companyName, isNull);
+  });
+
+  test('a value stated as an empty string is empty, not null', () async {
+    final bundle = bundleFromBytes(utf8.encode(
+        '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
+        '<key>CFBundleShortVersionString</key><string></string>'
+        '<key>CFBundleName</key><string></string>'
+        '</dict></plist>'));
+
+    expect(await plugin.getBinaryFileVersion(bundle), '');
+    final md = await plugin.getBinaryFileMetadata(bundle);
+    expect(md.version, '');
+    expect(md.productName, '');
+    expect(md.fileDescription, isNull);
+  });
+
+  test('a value that is not a string is null', () async {
+    final bundle = bundleFromBytes(utf8.encode(
+        '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
+        '<key>CFBundleShortVersionString</key><integer>3</integer>'
+        '<key>CFBundleName</key><true/>'
+        '</dict></plist>'));
+
+    expect(await plugin.getBinaryFileVersion(bundle), isNull);
+    final md = await plugin.getBinaryFileMetadata(bundle);
+    expect(md.version, isNull);
+    expect(md.productName, isNull);
+  });
+
+  test('CFBundleVersion alone is not a version', () async {
+    final bundle = bundleFromBytes(utf8.encode(
+        '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>'
+        '<key>CFBundleVersion</key><string>1234</string>'
+        '</dict></plist>'));
+
+    expect(await plugin.getBinaryFileVersion(bundle), isNull);
+    expect((await plugin.getBinaryFileMetadata(bundle)).version, isNull);
   });
 
   test('an already-resolved Contents/Info.plist path still reads', () async {
@@ -77,7 +114,7 @@ void main() {
         [...'bplist00'.codeUnits, 0xFF, 0x00, 0x13, 0x37, 0xDE, 0xAD]);
 
     expect(await plugin.getBinaryFileVersion(bundle), isNull);
-    expect((await plugin.getBinaryFileMetadata(bundle)).version, '');
+    expectAllNull(await plugin.getBinaryFileMetadata(bundle));
   });
 
   test('a malformed XML plist yields null version and empty metadata',
@@ -86,7 +123,7 @@ void main() {
         '<?xml version="1.0"?><plist><dict><key>oops'.codeUnits);
 
     expect(await plugin.getBinaryFileVersion(bundle), isNull);
-    expect((await plugin.getBinaryFileMetadata(bundle)).version, '');
+    expectAllNull(await plugin.getBinaryFileMetadata(bundle));
   });
 
   test('missing plist yields null version and empty metadata', () async {
@@ -96,10 +133,7 @@ void main() {
 
     expect(await plugin.getBinaryFileVersion(bundle), isNull);
 
-    final md = await plugin.getBinaryFileMetadata(bundle);
-    expect(md.version, '');
-    expect(md.productName, '');
-    expect(md.companyName, '');
+    expectAllNull(await plugin.getBinaryFileMetadata(bundle));
   });
 
   test('the metadata map has exactly the BinaryFileMetadataJsonKey keys', () {
@@ -109,4 +143,13 @@ void main() {
     expect(metadata.keys.toSet(),
         BinaryFileMetadataJsonKey.values.map((e) => e.key).toSet());
   });
+}
+
+void expectAllNull(BinaryFileMetadata md) {
+  expect(md.version, isNull);
+  expect(md.productName, isNull);
+  expect(md.fileDescription, isNull);
+  expect(md.legalCopyright, isNull);
+  expect(md.originalFilename, isNull);
+  expect(md.companyName, isNull);
 }

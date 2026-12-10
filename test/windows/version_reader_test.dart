@@ -68,7 +68,8 @@ void main() {
     expect(metadata.fileDescription, isNotEmpty);
   });
 
-  test('returns null / empty for a file with no version resource', () async {
+  test('returns null for every field of a file with no version resource',
+      () async {
     final tempDir = Directory.systemTemp.createTempSync('flutter_bin_test');
     addTearDown(() => tempDir.deleteSync(recursive: true));
     final plainFile = File('${tempDir.path}\\plain.txt')
@@ -76,16 +77,43 @@ void main() {
 
     expect(await platform.getBinaryFileVersion(plainFile.path), isNull);
 
-    final metadata = await platform.getBinaryFileMetadata(plainFile.path);
-    expect(metadata.version, '');
-    expect(metadata.productName, '');
-    expect(metadata.companyName, '');
+    expectAllNull(await platform.getBinaryFileMetadata(plainFile.path));
   });
 
   test('returns null for a missing file', () async {
     final missing = '$systemRoot\\System32\\does_not_exist_flutter_bin.dll';
     expect(await platform.getBinaryFileVersion(missing), isNull);
-    expect((await platform.getBinaryFileMetadata(missing)).version, '');
+    expectAllNull(await platform.getBinaryFileMetadata(missing));
+  });
+
+  test('a string absent from every table is null', () async {
+    final metadata = await platform
+        .getBinaryFileMetadata(writeTempImage(buildPeImage(tables: const [
+      PeTableSpec('040904B0', {'ProductName': 'Only'}),
+    ])));
+
+    expect(metadata.productName, 'Only');
+    expect(metadata.companyName, isNull);
+    expect(metadata.fileDescription, isNull);
+  });
+
+  test('the first table that has the key wins, even when its value is empty',
+      () async {
+    final metadata = await platform
+        .getBinaryFileMetadata(writeTempImage(buildPeImage(tables: const [
+      PeTableSpec('040904B0', {'ProductName': ''}),
+      PeTableSpec('000004b0', {'ProductName': 'Other language'}),
+    ])));
+
+    expect(metadata.productName, '');
+  });
+
+  test('a resource without fixed file info has a null version', () async {
+    final metadata = await platform
+        .getBinaryFileMetadata(writeTempImage(buildPeImage(fileVersion: null)));
+
+    expect(metadata.version, isNull);
+    expect(metadata.productName, 'FileZilla');
   });
 
   test('handles non-ASCII (Unicode) paths', () async {
@@ -107,4 +135,13 @@ void main() {
     expect(metadata.keys.toSet(),
         BinaryFileMetadataJsonKey.values.map((e) => e.key).toSet());
   });
+}
+
+void expectAllNull(BinaryFileMetadata md) {
+  expect(md.version, isNull);
+  expect(md.productName, isNull);
+  expect(md.fileDescription, isNull);
+  expect(md.legalCopyright, isNull);
+  expect(md.originalFilename, isNull);
+  expect(md.companyName, isNull);
 }

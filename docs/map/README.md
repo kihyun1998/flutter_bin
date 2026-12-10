@@ -12,7 +12,7 @@ The territory map. A measured value, an outside constraint and the reason behind
 `## Blast radius` is a checklist. An entry with nothing to do is a correct outcome.
 
 ## The repo in one paragraph
-flutter_bin is a pure-Dart package that reads version metadata from desktop binaries. On Windows it gives two answers that are deliberately kept apart (ADR-0004): what the OS reports (FFI into `version.dll`) and what the image carries (a PE parser that runs on any host). On macOS it parses the bundle's `Info.plist`. Everything else throws `UnsupportedError`. The C++ and Swift plugins were removed in 3.0.0; ADR-0001 is deprecated for it, and ADR-0002 carries a note. The largest gap is that three cross-platform contracts (version as the source states it, key set, empty-on-absent) are each implemented separately per reader. The key set is tested per reader against `BinaryFileMetadataJsonKey` ([metadata key set](invariant/metadata-key-set.md)); `version` is compared only between the two Windows views (`test/windows/version_reader_test.dart`); nothing compares Windows with macOS directly.
+flutter_bin is a pure-Dart package that reads version metadata from desktop binaries. On Windows it gives two answers that are deliberately kept apart (ADR-0004): what the OS reports (FFI into `version.dll`) and what the image carries (a PE parser that runs on any host). On macOS it parses the bundle's `Info.plist`. Everything else throws `UnsupportedError`. The C++ and Swift plugins were removed in 3.0.0; ADR-0001 is deprecated for it, and ADR-0002 carries a note. The largest gap is that three cross-platform contracts (version as the source states it, key set, null-on-absent) are each implemented separately per reader. The key set is tested per reader against `BinaryFileMetadataJsonKey` ([metadata key set](invariant/metadata-key-set.md)); `version` is compared only between the two Windows views (`test/windows/version_reader_test.dart`); nothing compares Windows with macOS directly.
 
 ## Territories
 - [Platform dispatch](territory/platform-dispatch.md)
@@ -26,7 +26,7 @@ flutter_bin is a pure-Dart package that reads version metadata from desktop bina
 ## Cross-cutting invariants
 - [Version is as the source states it](invariant/version-is-as-the-source-states-it.md)
 - [Metadata key set](invariant/metadata-key-set.md)
-- [Absent reads as empty](invariant/absent-reads-as-empty.md)
+- [Absent reads as null](invariant/absent-reads-as-null.md)
 
 ## Conventions
 - Section headings are identical in every note. An empty section says **None.**

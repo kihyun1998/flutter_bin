@@ -29,7 +29,7 @@ From the source:
 ## Cross-cutting invariants
 - [Version is as the source states it](../invariant/version-is-as-the-source-states-it.md)
 - [Metadata key set](../invariant/metadata-key-set.md)
-- [Absent reads as empty](../invariant/absent-reads-as-empty.md)
+- [Absent reads as null](../invariant/absent-reads-as-null.md)
 
 ## Blast radius
 - [Windows OS view](windows-os-view.md): `FlutterBinFfiWindows` constructs `WindowsVersionReader`, which opens `version.dll` in its constructor. Choosing it on any host other than Windows fails at load time.
