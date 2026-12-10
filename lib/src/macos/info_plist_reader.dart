@@ -25,6 +25,17 @@ String resolveInfoPlistPath(String filePath) {
   return _posix.join(bundleRoot, 'Contents', 'Info.plist');
 }
 
+/// Returns the `CFBundleIdentifier` of the macOS bundle [filePath] names.
+///
+/// [filePath] is the bundle (`/Applications/Example.app`) or any path inside it
+/// (`/Applications/Example.app/Contents/MacOS/Example`); the innermost `.app` in
+/// the path is the bundle read. Returns the identifier as the bundle states it,
+/// `''` when it is stated empty, and null when the `Info.plist` cannot be read,
+/// has no `CFBundleIdentifier`, or holds a value that is not a string. Never
+/// throws for a missing or malformed plist.
+Future<String?> readBundleIdentifier(String filePath) async =>
+    MacOSInfoPlistReader().readBundleIdentifier(filePath);
+
 /// Reads a macOS bundle's `Info.plist` in pure Dart — resolve the path, read the
 /// file with `dart:io`, and parse it (binary `bplist00` or XML) via
 /// `plist_parser`. No FFI, no native code.
@@ -42,6 +53,11 @@ class MacOSInfoPlistReader {
   /// Returns `CFBundleShortVersionString`, or null when no plist can be read.
   String? readVersion(String filePath) {
     final value = _load(filePath)?['CFBundleShortVersionString'];
+    return value is String ? value : null;
+  }
+
+  String? readBundleIdentifier(String filePath) {
+    final value = _load(filePath)?['CFBundleIdentifier'];
     return value is String ? value : null;
   }
 
