@@ -45,7 +45,8 @@ The native guards this section named were removed in 3.0.0: the Windows C++ test
 `example/macos/RunnerTests/RunnerTests.swift` is a placeholder.
 
 - Today `test/models/binary_file_metadata_test.dart` pins the enum to the key list.
-- No test ties the Dart readers' keys to the enum yet. Tracked: #38.
+- Since #38 one Dart test per reader compares its map's keys to the enum; they are
+  listed in `docs/map/invariant/metadata-key-set.md`.
 
 ### Version format
 

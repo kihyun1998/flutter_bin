@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_bin/pe.dart';
 import 'package:flutter_bin/src/windows/flutter_bin_ffi_windows.dart';
+import 'package:flutter_bin/src/windows/version_reader.dart';
 import 'package:test/test.dart';
 
 import 'pe_fixture_builder.dart';
@@ -97,5 +98,13 @@ void main() {
 
     final version = await platform.getBinaryFileVersion(copied);
     expect(version, matches(fourPart));
+  });
+
+  test('the metadata map has exactly the BinaryFileMetadataJsonKey keys', () {
+    final metadata =
+        WindowsVersionReader().readMetadata(writeTempImage(buildPeImage()));
+
+    expect(metadata.keys.toSet(),
+        BinaryFileMetadataJsonKey.values.map((e) => e.key).toSet());
   });
 }
