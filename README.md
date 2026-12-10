@@ -116,6 +116,11 @@ bundle rather than the name the file was built under. Values come from the base
 are not read. On Windows the OS view follows MUI and can return localized strings, so
 the two platforms can differ for the same product.
 
+On Windows `version` is the numeric file version, not the `FileVersion` string,
+which is free text and can differ from it (`10.0.26100.1 (WinBuild.160101.0800)`).
+The product version is not part of this metadata. The image view below has both:
+`fixedProductVersion` and every string, `FileVersion` and `ProductVersion` included.
+
 ## Two Views of a Windows Binary
 
 `getBinaryFileMetadata` asks the operating system what it reports for a file. That
