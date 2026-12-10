@@ -6,7 +6,8 @@ Status: accepted
 > holds is that the Dart enum `BinaryFileMetadataJsonKey` is the canonical key set.
 > The two Dart readers, `WindowsVersionReader` and `MacOSInfoPlistReader`, are what
 > must match it now. The per-platform tests named below were removed with the native
-> code, and no test ties the readers to the enum yet (#38).
+> code. Since #38 one Dart test per reader compares its map's keys to the enum; they
+> are listed in `docs/map/invariant/metadata-key-set.md`.
 
 The metadata key strings (`version`, `productName`, …) are used in three places —
 the Dart `BinaryFileMetadataJsonKey` enum, the Swift dictionary literals, and the

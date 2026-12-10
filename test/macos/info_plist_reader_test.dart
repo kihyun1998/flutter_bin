@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_bin/flutter_bin.dart';
 import 'package:flutter_bin/src/macos/flutter_bin_macos.dart';
+import 'package:flutter_bin/src/macos/info_plist_reader.dart';
 import 'package:test/test.dart';
 
 import 'bundle_fixture.dart';
@@ -98,5 +100,13 @@ void main() {
     expect(md.version, '');
     expect(md.productName, '');
     expect(md.companyName, '');
+  });
+
+  test('the metadata map has exactly the BinaryFileMetadataJsonKey keys', () {
+    final metadata =
+        MacOSInfoPlistReader().readMetadata(bundleFrom('full_binary.plist'));
+
+    expect(metadata.keys.toSet(),
+        BinaryFileMetadataJsonKey.values.map((e) => e.key).toSet());
   });
 }

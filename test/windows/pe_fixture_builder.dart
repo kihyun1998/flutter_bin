@@ -7,7 +7,10 @@
 /// loadable executables.
 library;
 
+import 'dart:io';
 import 'dart:typed_data';
+
+import 'package:test/test.dart';
 
 /// How the `RT_VERSION` entry is named in the resource directory.
 ///
@@ -514,4 +517,12 @@ Uint8List _utf16z(String value) {
     view.setUint16(i * 2, value.codeUnitAt(i), Endian.little);
   }
   return out;
+}
+
+String writeTempImage(Uint8List bytes, {String name = 'image.dll'}) {
+  final dir = Directory.systemTemp.createTempSync('flutter_bin_test');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  final file = File('${dir.path}${Platform.pathSeparator}$name')
+    ..writeAsBytesSync(bytes);
+  return file.path;
 }
