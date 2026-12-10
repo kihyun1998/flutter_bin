@@ -108,12 +108,12 @@ void main() {
     expect(metadata.productName, '');
   });
 
-  test('a resource without fixed file info has a null version', () async {
+  test('version.dll reads nothing from a resource without fixed file info',
+      () async {
     final metadata = await platform
         .getBinaryFileMetadata(writeTempImage(buildPeImage(fileVersion: null)));
 
-    expect(metadata.version, isNull);
-    expect(metadata.productName, 'FileZilla');
+    expectAllNull(metadata);
   });
 
   test('handles non-ASCII (Unicode) paths', () async {
