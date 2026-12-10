@@ -4,7 +4,7 @@
 The cross-platform result type `BinaryFileMetadata`, made of six string fields, and the key enum `BinaryFileMetadataJsonKey` that turns a reader's `Map<String, String>` into it.
 
 ## Governing decisions
-- [ADR-0002](../../adr/0002-dart-enum-is-canonical-channel-key-source.md): the enum is the canonical key source. It was written for the method-channel era, and its "three-file change" now spans the two Dart readers plus the enum.
+- [ADR-0002](../../adr/0002-dart-enum-is-canonical-channel-key-source.md): the enum is the canonical key source. It was written for the method-channel era, and its "three-file change" now spans the two Dart readers plus the enum. Its header says so since 2026-12-10 (#39).
 - [ADR-0004](../../adr/0004-pe-image-view-is-a-separate-api.md): the model is not extended with PE-only fields. Image-view data lives in `PeVersionResource`.
 
 ## Design model
@@ -30,5 +30,4 @@ The cross-platform result type `BinaryFileMetadata`, made of six string fields, 
 - [Release](release.md): the type is public API. A field change is a breaking change for the CHANGELOG and the version number.
 
 ## Known holes / open
-- `docs/method-channel-contract.md — What guards it` names `windows/test/flutter_bin_plugin_test.cpp`, which no longer exists, and `RunnerTests.swift`, which is now a placeholder. The guards it describes are gone. Tracked: #39.
 - `''` for an absent field, macOS `companyName` always `''`, and `null` from `getBinaryFileVersion` against `''` from `BinaryFileMetadata.version` are questioned for 4.0.0: nullable fields would change this type's public shape. Tracked: #48.

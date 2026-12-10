@@ -9,7 +9,7 @@ Reads a Windows binary's version resource the way the OS reports it: `dart:ffi` 
 - Maintainer judgement, 2026-12-10, #50: `_queryString` reads one string table per field, `040904B0` first, then each language `\VarFileInfo\Translation` lists, taking the first table that has the key. The caller is not told which table a value came from, and fields can come from different tables. Options shown: keep and document (kept), report the source language, return every table from this view. The image view already returns every table (`PeStringTable`), so this view stays single-table. The README "Two Views" section states it.
 - Maintainer judgement, 2026-12-10, #52: a string table that neither `040904B0` nor `\VarFileInfo\Translation` names is never queried, so a file whose only table is such a one reads every string field as absent (Translation lists `0409 04E4`, the only table is `000004B0`). Options shown: keep and document (kept), a third step that walks the remaining tables of the block `GetFileVersionInfoW` returns, measure on real binaries first. Kept because it matches the #50 judgement that this view reads `040904B0` then the translation list only, and the image view already reports every table. How often real binaries hit it is unmeasured. The README "Two Views" section states it.
 - Maintainer judgement, 2026-12-10, #49: the OS view does not expose the product version, neither `dwProductVersion*` nor the `ProductVersion` string. Options shown: keep out and document (kept), a Windows-only function like `readBundleIdentifier` in `macos.dart`, a `productVersion` field on `BinaryFileMetadata`. Kept out because the image view already has `fixedProductVersion` and every string, and the cross-platform model has no clean macOS key for it. The source of `version` was already settled by ADR-0005. The README note under the metadata table states both.
-- [ADR-0001](../../adr/0001-standalone-windows-native-test-harness.md) governs a C++ harness that no longer exists (see Known holes).
+- [ADR-0001](../../adr/0001-standalone-windows-native-test-harness.md) is deprecated: it governed a C++ harness that 3.0.0 (#23) removed. Marked 2026-12-10, #39.
 
 ## Design model
 From the source and ADR-0004:
@@ -41,5 +41,4 @@ From the source and ADR-0004:
 - [Platform dispatch](platform-dispatch.md): the constructor opens DLLs, so it must only be built on Windows.
 
 ## Known holes / open
-- ADR-0001 describes a `windows/test/` CMake/gtest harness that was removed with the C++ plugin in 3.0.0 (`CHANGELOG.md — 3.0.0`). The ADR still reads `Status: accepted`. Tracked: #39.
 - **A present but empty string is treated as absent.** `_queryStringSubBlock` returns null when `VerQueryValue` reports length 0, so `_queryString` moves to the next translation and can return another language's value instead of the empty one the first table states. Decided in ADR-0006 (the first table that has the key wins, `''` included); implemented under #48.

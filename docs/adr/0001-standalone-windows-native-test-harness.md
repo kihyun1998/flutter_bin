@@ -1,6 +1,9 @@
 # Standalone Windows native test harness
 
-Status: accepted
+Status: deprecated. 3.0.0 (#23) made flutter_bin a pure-Dart package and removed
+the C++ plugin together with this harness, so nothing is left for it to govern.
+No decision replaces it: the Windows reader is Dart, tested with `dart test`.
+The text below is kept as the record of the decision.
 
 The Windows plugin holds all of the real logic (Win32 version-resource parsing) yet had no runnable test — the shipped `windows/test/*.cpp` was orphaned template code testing a `getPlatformVersion` method the plugin never implemented, and nothing built it. We added a self-contained CMake project at `windows/test/CMakeLists.txt` that compiles the plugin sources together with the Flutter C++ client-wrapper (from the SDK's engine artifacts) and GoogleTest (via `FetchContent`), so `HandleMethodCall` can be exercised directly. It derives the SDK path from `flutter` on `PATH` (or `-DFLUTTER_ROOT`), so it runs without a pre-built example app.
 
