@@ -23,7 +23,9 @@
   * Windows OS view: the first string table that has a key wins, even when its
     value is empty. It used to skip an empty value and return another
     language's.
-  * `PeVersionResource.toBinaryFileMetadata()` reports an absent string, and an
+  * `PeVersionResource.fixedFileVersion` and `fixedProductVersion` are
+    `String?`, `null` when the resource carries no fixed file info, where they
+    used to be `''`. `toBinaryFileMetadata()` reports an absent string, and an
     absent fixed file version, as `null`.
   * Migrate: replace checks such as `metadata.version.isNotEmpty` with a null
     check, or `metadata.version ?? ''` to keep the old behaviour.

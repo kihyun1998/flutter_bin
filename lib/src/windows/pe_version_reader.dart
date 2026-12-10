@@ -457,8 +457,8 @@ PeVersionResource _parseVersionBlock(
   final key = _readTerminated(data, start + 6, end);
   var cursor = _align4(start + 6 + (key.length + 1) * 2);
 
-  var fileVersion = '';
-  var productVersion = '';
+  String? fileVersion;
+  String? productVersion;
   if (valueLength >= 24 &&
       cursor + 24 <= end &&
       data.getUint32(cursor, Endian.little) == _fixedFileInfoSignature) {

@@ -5,7 +5,7 @@ A pure-Dart parser that reads the version resource out of a PE file itself. It a
 
 ## Governing decisions
 - [ADR-0004](../../adr/0004-pe-image-view-is-a-separate-api.md): a separate API and never a fallback. The singular API prefers id `1`. File reads are windowed.
-- [ADR-0005](../../adr/0005-version-is-returned-as-the-source-states-it.md): `toBinaryFileMetadata` returns `fixedFileVersion` unchanged, all four parts, when the image has fixed file info; without it, `fixedFileVersion` is `''` and the mapped `version` is `null` (ADR-0006, #48). Until ADR-0005 it truncated to 3 parts under ADR-0003.
+- [ADR-0005](../../adr/0005-version-is-returned-as-the-source-states-it.md): `toBinaryFileMetadata` returns `fixedFileVersion` unchanged, all four parts, and `null` when the image has no fixed file info (ADR-0006, #48). Until ADR-0005 it truncated to 3 parts under ADR-0003.
 
 ## Design model
 From ADR-0004 and the source:
@@ -32,7 +32,7 @@ From ADR-0004 and the source:
 
 ## Blast radius
 - [Windows OS view](windows-os-view.md): `version_info.dart` is shared, and the id-`1` rule exists to keep both views on the same leaf.
-- [Metadata model](metadata-model.md): `toBinaryFileMetadata` builds it field by field, and a field added there stays `null` here. An absent string, and an empty `fixedFileVersion` (no fixed file info), become `null`. `fixedFileVersion` and `fixedProductVersion` themselves stay `''` when absent: the maintainer kept them out of #48 (2026-12-10).
+- [Metadata model](metadata-model.md): `toBinaryFileMetadata` builds it field by field, and a field added there stays `null` here. An absent string becomes `null`. `fixedFileVersion` and `fixedProductVersion` are `null` without fixed file info: first kept out of #48 at its confirm step, then taken into it by the maintainer at its ask-it step (2026-12-10), since the unreleased 4.0.0 already breaks this API.
 - [Example app](example-app.md): it shows both views side by side (`_peResources`, `_peSelected`).
 - [Release](release.md): `pe.dart`'s `show` list is the public surface. A symbol added to the parser is not public until it is listed there.
 

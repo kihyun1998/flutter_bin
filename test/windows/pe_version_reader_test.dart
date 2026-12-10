@@ -88,13 +88,13 @@ void main() {
       expect(resource!.languageId, 1042);
     });
 
-    test('omits fixed versions when the resource carries no VS_FIXEDFILEINFO',
+    test('reports fixed versions as null when there is no VS_FIXEDFILEINFO',
         () {
       final resource = parsePeVersionResource(buildPeImage(fileVersion: null));
 
       expect(resource, isNotNull);
-      expect(resource!.fixedFileVersion, '');
-      expect(resource.fixedProductVersion, '');
+      expect(resource!.fixedFileVersion, isNull);
+      expect(resource.fixedProductVersion, isNull);
       // The string tables are independent of the fixed info and still parse.
       expect(resource.value('ProductName'), 'FileZilla');
     });

@@ -48,13 +48,13 @@ class PeVersionResource {
   /// The language id of the resource directory leaf, e.g. 1033.
   final int languageId;
 
-  /// The 4-part `dwFileVersion` from `VS_FIXEDFILEINFO`, e.g. `3.66.5.0`.
-  /// Empty when the resource carries no fixed file info.
-  final String fixedFileVersion;
+  /// The 4-part `dwFileVersion` from `VS_FIXEDFILEINFO`, e.g. `3.66.5.0`, or
+  /// null when the resource carries no fixed file info.
+  final String? fixedFileVersion;
 
-  /// The 4-part `dwProductVersion` from `VS_FIXEDFILEINFO`. Empty when the
+  /// The 4-part `dwProductVersion` from `VS_FIXEDFILEINFO`, or null when the
   /// resource carries no fixed file info.
-  final String fixedProductVersion;
+  final String? fixedProductVersion;
 
   /// Every `StringFileInfo` table found, in the order the image lists them.
   final List<PeStringTable> stringTables;
@@ -74,12 +74,11 @@ class PeVersionResource {
   /// Maps the image view onto [BinaryFileMetadata] so callers can reuse code
   /// written against the OS-view API.
   ///
-  /// `version` is [fixedFileVersion], all four parts (ADR-0005), or null when
-  /// the resource carries no fixed file info. A string no table has is null, and
-  /// one stated empty is `''` (ADR-0006).
+  /// `version` is [fixedFileVersion], all four parts (ADR-0005). A string no
+  /// table has is null, and one stated empty is `''` (ADR-0006).
   BinaryFileMetadata toBinaryFileMetadata() {
     return BinaryFileMetadata(
-      version: fixedFileVersion.isEmpty ? null : fixedFileVersion,
+      version: fixedFileVersion,
       productName: value('ProductName'),
       fileDescription: value('FileDescription'),
       legalCopyright: value('LegalCopyright'),
