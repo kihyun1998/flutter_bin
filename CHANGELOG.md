@@ -1,4 +1,4 @@
-## 4.0.0 (unreleased)
+## 4.0.0
 
 * **BREAKING**: `version` is returned as the source states it
   ([ADR-0005](docs/adr/0005-version-is-returned-as-the-source-states-it.md),
@@ -34,11 +34,8 @@
   the `Info.plist` the same way the metadata calls do, so a caller no longer
   has to read the plist itself. It returns `null` when the identifier is
   absent or not a string, and `''` only when the bundle states it empty.
-
-## 3.1.1
-
 * macOS: a path inside an app bundle now resolves to that bundle's
-  `Info.plist`. The README has always listed
+  `Info.plist` (#36). The README has always listed
   `/Applications/Example.app/Contents/MacOS/Example` as a valid input, but it
   resolved to `Contents/Contents/Info.plist` and returned `null` / empty
   metadata. The bundle root is now the innermost `.app` in the path, which also
@@ -49,6 +46,7 @@
     metadata.
 
   Every path that resolved correctly in 3.1.0 resolves the same way.
+* Dependencies: `plist_parser` `^0.3.0` (was `^0.2.7`).
 
 ## 3.1.0
 
