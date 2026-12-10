@@ -23,8 +23,8 @@ import 'version_info.dart';
 /// file.
 ///
 /// An image can carry more than one version resource — several languages under
-/// one entry, or several entries. This returns the one Win32 would pick (see
-/// [selectPeVersionResource]); use [readPeVersionResources] for all of them.
+/// one entry, or several entries. This returns one of them, chosen by
+/// [selectPeVersionResource]; use [readPeVersionResources] for all of them.
 ///
 /// Returns null when [filePath] is absent, is not a PE image, or has no version
 /// resource. Never throws for malformed input.
@@ -77,11 +77,13 @@ List<PeVersionResource> parsePeVersionResources(Uint8List bytes) {
   }
 }
 
-/// Picks the single resource the OS view would report: the numeric id `1` entry
-/// when the image has one, otherwise the first the directory lists.
+/// Picks a single resource: the first leaf of the numeric id `1` entry when the
+/// image has one, otherwise the first the directory lists.
 ///
 /// `GetFileVersionInfo` looks up id `1` only, so preferring it keeps the two
-/// views on the same leaf. Without the rule the answer would flip on entry order
+/// views on the same entry. Under that entry this takes the first language in
+/// directory order, while Win32 picks the language by the user's UI language, so
+/// for an image with several languages the OS view may read another one. Without the rule the answer would flip on entry order
 /// alone — resource directories sort *named* entries first, so an image carrying
 /// both `#1` and `VS_VERSION_INFO` would otherwise report the named one.
 PeVersionResource? selectPeVersionResource(List<PeVersionResource> resources) {

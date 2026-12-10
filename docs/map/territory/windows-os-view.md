@@ -6,6 +6,7 @@ Reads a Windows binary's version resource the way the OS reports it: `dart:ffi` 
 ## Governing decisions
 - [ADR-0005](../../adr/0005-version-is-returned-as-the-source-states-it.md): `version` is all four parts of the fixed file version. It supersedes ADR-0003, which dropped the revision.
 - [ADR-0004](../../adr/0004-pe-image-view-is-a-separate-api.md): this reader stays the only Windows source behind `getBinaryFileMetadata`. The image view is never substituted for it and never used as a fallback.
+- Maintainer judgement, 2026-12-10, #50: `_queryString` reads one string table per field, `040904B0` first, then each language `\VarFileInfo\Translation` lists, taking the first table that has the key. The caller is not told which table a value came from, and fields can come from different tables. Options shown: keep and document (kept), report the source language, return every table from this view. The image view already returns every table (`PeStringTable`), so this view stays single-table. The README "Two Views" section states it.
 - [ADR-0001](../../adr/0001-standalone-windows-native-test-harness.md) governs a C++ harness that no longer exists (see Known holes).
 
 ## Design model
@@ -39,7 +40,6 @@ From the source and ADR-0004:
 
 ## Known holes / open
 - ADR-0001 describes a `windows/test/` CMake/gtest harness that was removed with the C++ plugin in 3.0.0 (`CHANGELOG.md — 3.0.0`). The ADR still reads `Status: accepted`. Tracked: #39.
-- `_queryString` takes the first translation that has the key. Which language a multi-language binary reports therefore depends on the order of the translation table, and the caller is not told which table a value came from; fields can come from different tables. This is unverified against Win32 Explorer behaviour. The image view returns every table (`PeStringTable`). Tracked: #50.
 - **A table the lookup never tries is invisible.** Only `040904B0` and the `\VarFileInfo\Translation` entries are queried, so a table named by neither (Translation lists `0409 04E4`, the only table is `000004B0`) reads as `''` for every field, where the image view reports its values (`_queryString`). How often real binaries hit this is unmeasured. Tracked: #52.
 - **A present but empty string is treated as absent.** `_queryStringSubBlock` returns null when `VerQueryValue` reports length 0, so `_queryString` moves to the next translation and can return another language's value instead of the empty one the first table states. Tracked: #52.
 - **The product version is not exposed.** Only `dwFileVersionMS/LS` are read (`_queryFixedFileInfo`). Neither `dwProductVersion*` nor the `ProductVersion` string reaches the OS view, while the image view has `fixedProductVersion` and every string. Whether `version` should come from the numeric fixed info or the `FileVersion` string is also open. Tracked: #49.

@@ -158,9 +158,16 @@ if (resource != null) {
 | File I/O | Delegated to `version.dll` | Two windowed reads: headers, then the resource section |
 
 An image can carry several version resources — one per language, and in principle
-one per entry name. `readPeVersionResource` returns the one the OS would pick (the
-numeric id `1` entry, else the first the directory lists);
-`readPeVersionResources` returns them all, in resource-directory order.
+one per entry name. `readPeVersionResource` returns one of them: the numeric id `1`
+entry, else the first the directory lists, and under that entry its first language.
+Win32 picks the language by the user's UI language, so for a multi-language image
+the OS view may read a different one. `readPeVersionResources` returns them all, in
+resource-directory order.
+
+The OS view reads one string table per field: `040904B0` (US English, Unicode)
+first, then each language `\VarFileInfo\Translation` lists, taking the first table
+that has the key. It does not say which language a value came from, and the other
+tables are not reported. Use the image view when you need every language.
 
 ```dart
 for (final resource in await readPeVersionResources(path)) {
