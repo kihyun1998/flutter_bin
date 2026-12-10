@@ -4,11 +4,12 @@
 Everything that turns the source into what consumers get, and keeps it green: the pub package (`pubspec.yaml`, `.pubignore`), the user-facing docs that ship with it (`README.md`, `CHANGELOG.md`), and CI.
 
 ## Governing decisions
-**None.** No ADR covers versioning, publishing or CI. The breaking-change discipline shows only in the CHANGELOG (3.0.0, ADR-0003's 2.0.0 note).
+No ADR covers versioning, publishing or CI. The breaking-change discipline shows only in the CHANGELOG (3.0.0, ADR-0003's 2.0.0 note).
+- The additive `readBundleIdentifier` (#57) ships in `4.0.0 (unreleased)`, not in a separate 3.2.0 (maintainer judgement, 2026-12-10, #57). On 2026-12-09 the maintainer had placed it in a `3.2.0 (unreleased)` section, shown that the consumer that asked is on `^3.1.0` and that shipping 3.2.0 means cutting a release without #37's breaking change; they reversed that the next day. A `^3.1.0` consumer gets it by moving to 4.0.0. `pubspec.yaml`'s version is left as it is.
 
 ## Design model
 From the files:
-- The public surface is two libraries: `lib/flutter_bin.dart` (OS view) and `lib/pe.dart` (image view, an explicit `show` list). `lib/src/` is private by convention, but tests import it directly.
+- The public surface is three libraries: `lib/flutter_bin.dart` (OS view), `lib/pe.dart` (image view, an explicit `show` list) and `lib/macos.dart` (macOS bundle values with no cross-platform field, an explicit `show` list, #57). `lib/src/` is private by convention, but tests import it directly.
 - `.pubignore` keeps `docs/`, `CLAUDE.md`, `CODE.md`/`codemd*`, and most of `example/windows` and `example/macos` out of the archive. `docs/map/` is excluded as part of `docs/`.
 - CI (`.github/workflows/ci.yml`): on Ubuntu, Windows and macOS it runs `dart format --set-exit-if-changed`, `dart analyze` and `dart test`. `@TestOn` annotations route each platform's real-binary tests to its runner. A second job builds the example on Windows and macOS. Flutter is pinned through `FLUTTER_VERSION`.
 - No lockfile is committed. Dependencies are resolved from `pubspec.yaml` alone (#35).
@@ -32,7 +33,7 @@ From the files:
 - [Example app](example-app.md): CI's `example` job builds it, so a dependency or API change that breaks the example turns CI red.
 - [Windows OS view](windows-os-view.md): `pubspec.yaml`'s `ffi` constraint. A bump changes the binding layer every Win32 call goes through, and only the `@TestOn('windows')` tests exercise it.
 - [macOS Info.plist](macos-info-plist.md): the `plist_parser` and `path` constraints. A `plist_parser` bump can make the UTF-8 pre-decode in `MacOSInfoPlistReader._load` unnecessary, or break it.
-- [Platform dispatch](platform-dispatch.md) and [PE image view](pe-image-view.md): they own the two exported libraries, so any change to their public symbols is a release decision.
+- [Platform dispatch](platform-dispatch.md), [PE image view](pe-image-view.md) and [macOS Info.plist](macos-info-plist.md): they own the three exported libraries, so any change to their public symbols is a release decision.
 
 ## Known holes / open
 **None.**

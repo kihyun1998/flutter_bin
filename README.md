@@ -16,6 +16,7 @@ A pure-Dart package to retrieve metadata from binary files (executable files) on
   - Company name
 - Read the PE version resource straight out of the image — including binaries the
   Win32 version APIs report as having none ([Two Views of a Windows Binary](#two-views-of-a-windows-binary))
+- Read a macOS bundle's identifier (`CFBundleIdentifier`) ([macOS Bundle Identifier](#macos-bundle-identifier))
 - Easy integration with file pickers
 
 ## Getting Started
@@ -173,13 +174,32 @@ rather than treating one as a fallback for the other.
 macOS needs no equivalent: `Info.plist` is read from the bundle directly, so there
 is no hidden-resource case to recover.
 
+## macOS Bundle Identifier
+
+`package:flutter_bin/macos.dart` reads values from an app bundle's `Info.plist`
+that the cross-platform `BinaryFileMetadata` has no field for. It takes the same
+paths as the macOS metadata calls ([File Path Formats](#macos)) and parses binary
+and XML plists alike. Parsing is pure Dart, so it runs on any host.
+
+```dart
+import 'package:flutter_bin/macos.dart';
+
+final id = await readBundleIdentifier('/Applications/Example.app');
+print(id); // 'com.example.app'
+```
+
+`readBundleIdentifier` returns `CFBundleIdentifier` as the bundle states it. It
+returns `null` when the `Info.plist` cannot be read, has no `CFBundleIdentifier`,
+or holds a value that is not a string, and `''` only when the bundle states an
+empty identifier.
+
 ## Platform Support
 
 | Platform | Status |
 |----------|--------|
 | Windows  | ✅ Supported (OS view + PE image view) |
 | macOS    | ✅ Supported |
-| Linux    | ❌ Planned (PE image view already works from any host) |
+| Linux    | ❌ Planned (PE image view and `macos.dart` already work from any host) |
 
 ## File Path Formats
 

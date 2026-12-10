@@ -4,20 +4,9 @@ import 'dart:io';
 import 'package:flutter_bin/src/macos/flutter_bin_macos.dart';
 import 'package:test/test.dart';
 
-void main() {
-  // Builds a throwaway `App.app/Contents/Info.plist` bundle from a fixture and
-  // returns the bundle-root path. Platform-independent: exercises resolution +
-  // file read + plist parse together, so it runs on the Windows dev host too.
-  String bundleFrom(String fixture) {
-    final tmp = Directory.systemTemp.createTempSync('flutter_bin_macos');
-    addTearDown(() => tmp.deleteSync(recursive: true));
-    final bundle = '${tmp.path}/App.app';
-    Directory('$bundle/Contents').createSync(recursive: true);
-    File('$bundle/Contents/Info.plist').writeAsBytesSync(
-        File('test/macos/fixtures/$fixture').readAsBytesSync());
-    return bundle;
-  }
+import 'bundle_fixture.dart';
 
+void main() {
   final plugin = FlutterBinMacOS();
 
   for (final fixture in ['full_binary.plist', 'full_xml.plist']) {
@@ -64,16 +53,6 @@ void main() {
     expect(await plugin.getBinaryFileVersion('$bundle/Contents/MacOS/test'),
         '1.2.3');
   });
-
-  // Writes raw [bytes] as the bundle's Info.plist and returns the bundle root.
-  String bundleFromBytes(List<int> bytes) {
-    final tmp = Directory.systemTemp.createTempSync('flutter_bin_macos');
-    addTearDown(() => tmp.deleteSync(recursive: true));
-    final bundle = '${tmp.path}/App.app';
-    Directory('$bundle/Contents').createSync(recursive: true);
-    File('$bundle/Contents/Info.plist').writeAsBytesSync(bytes);
-    return bundle;
-  }
 
   for (final shortVersion in ['1.2.3.4', '2.0', '1.2.3-beta']) {
     test('returns CFBundleShortVersionString $shortVersion unchanged',
