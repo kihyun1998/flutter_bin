@@ -10,3 +10,5 @@ build/
 # Repo-internal docs and agent tooling — not needed by package consumers
 docs/
 CLAUDE.md
+GLOSSARY.md
+flutter_bin.iml

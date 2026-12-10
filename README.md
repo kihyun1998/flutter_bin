@@ -25,7 +25,7 @@ Add the package to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_bin: ^3.1.1
+  flutter_bin: ^4.0.0
 ```
 
 ## Usage
