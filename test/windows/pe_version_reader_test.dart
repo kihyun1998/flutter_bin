@@ -88,13 +88,13 @@ void main() {
       expect(resource!.languageId, 1042);
     });
 
-    test('omits fixed versions when the resource carries no VS_FIXEDFILEINFO',
+    test('reports fixed versions as null when there is no VS_FIXEDFILEINFO',
         () {
       final resource = parsePeVersionResource(buildPeImage(fileVersion: null));
 
       expect(resource, isNotNull);
-      expect(resource!.fixedFileVersion, '');
-      expect(resource.fixedProductVersion, '');
+      expect(resource!.fixedFileVersion, isNull);
+      expect(resource.fixedProductVersion, isNull);
       // The string tables are independent of the fixed info and still parse.
       expect(resource.value('ProductName'), 'FileZilla');
     });
@@ -350,7 +350,7 @@ void main() {
       expect(metadata.legalCopyright, 'Copyright (C) 2006-2024');
     });
 
-    test('toBinaryFileMetadata() defaults absent fields to empty strings', () {
+    test('toBinaryFileMetadata() reports absent fields as null', () {
       final metadata = parsePeVersionResource(
         buildPeImage(
           fileVersion: null,
@@ -362,11 +362,25 @@ void main() {
           .toBinaryFileMetadata();
 
       expect(metadata.productName, 'Minimal');
-      expect(metadata.version, '');
+      expect(metadata.version, isNull);
+      expect(metadata.companyName, isNull);
+      expect(metadata.originalFilename, isNull);
+      expect(metadata.fileDescription, isNull);
+      expect(metadata.legalCopyright, isNull);
+    });
+
+    test('toBinaryFileMetadata() reports a string stated empty as empty', () {
+      final metadata = parsePeVersionResource(
+        buildPeImage(
+          tables: const [
+            PeTableSpec('040904B0', {'CompanyName': ''}),
+          ],
+        ),
+      )!
+          .toBinaryFileMetadata();
+
       expect(metadata.companyName, '');
-      expect(metadata.originalFilename, '');
-      expect(metadata.fileDescription, '');
-      expect(metadata.legalCopyright, '');
+      expect(metadata.productName, isNull);
     });
   });
 

@@ -34,7 +34,7 @@ class _BinaryMetadataScreenState extends State<BinaryMetadataScreen> {
   List<PeVersionResource> _peResources = const [];
   PeVersionResource? _peSelected;
   String _peStatus = '';
-  String _osOriginalFilename = '';
+  String? _osOriginalFilename;
 
   Future<void> _pickFile() async {
     final result = await FilePicker.platform.pickFiles();
@@ -46,7 +46,7 @@ class _BinaryMetadataScreenState extends State<BinaryMetadataScreen> {
         _peResources = const [];
         _peSelected = null;
         _peStatus = '';
-        _osOriginalFilename = '';
+        _osOriginalFilename = null;
       });
     }
   }
@@ -72,8 +72,11 @@ class _BinaryMetadataScreenState extends State<BinaryMetadataScreen> {
     try {
       final metadata = await _plugin.getBinaryFileMetadata(_filePath!);
       setState(() {
-        _version =
-            metadata.version.isNotEmpty ? metadata.version : 'No version info';
+        _version = switch (metadata.version) {
+          null => 'No version info',
+          '' => '(empty)',
+          final String version => version,
+        };
         _metadata = metadata;
       });
     } on PlatformException catch (e) {
@@ -182,13 +185,9 @@ class _BinaryMetadataScreenState extends State<BinaryMetadataScreen> {
         // nothing at all when the resource entry is name-stored), the image view
         // reports what the binary carries.
         _buildSectionRow('The same field, both views'),
-        _buildRow(
-            'originalFilename (OS view)',
-            _osOriginalFilename.isEmpty
-                ? '(nothing read)'
-                : _osOriginalFilename),
+        _buildRow('originalFilename (OS view)', _osOriginalFilename),
         _buildRow('originalFilename (image view)',
-            selected?.value('OriginalFilename') ?? ''),
+            selected?.value('OriginalFilename')),
 
         if (selected != null) ...[
           // What a caller reusing code written against getBinaryFileMetadata
@@ -244,7 +243,7 @@ class _BinaryMetadataScreenState extends State<BinaryMetadataScreen> {
     );
   }
 
-  TableRow _buildRow(String label, String value) {
+  TableRow _buildRow(String label, String? value) {
     return TableRow(children: [
       Padding(
         padding: const EdgeInsets.all(8.0),
@@ -252,7 +251,11 @@ class _BinaryMetadataScreenState extends State<BinaryMetadataScreen> {
       ),
       Padding(
         padding: const EdgeInsets.all(8.0),
-        child: SelectableText(value.isNotEmpty ? value : 'N/A'),
+        child: SelectableText(switch (value) {
+          null => '(absent)',
+          '' => '(empty)',
+          final String text => text,
+        }),
       ),
     ]);
   }

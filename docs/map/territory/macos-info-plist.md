@@ -15,9 +15,9 @@ From the source:
 - `resolveInfoPlistPath` uses `p.posix` explicitly so it resolves the same way from a Windows test host. The bundle root is the **innermost** path segment with the `.app` extension, and `Contents/Info.plist` is appended to it. A path with no `.app` segment is treated as the bundle root itself. So the bundle, any path inside it, and a nested helper `.app` each resolve to their own bundle's plist.
 - Why the innermost `.app`: a helper app inside another app (`Outer.app/Contents/Helpers/Helper.app`) has its own `Info.plist`, and the innermost bundle is the one the path names. macOS does the same for executables: run from inside a helper `.app` under `Contents/Helpers`, `Contents/Library/LoginItems` or `Contents/Frameworks/F.framework/Versions/A/Helpers`, an executable's `Bundle.main` is that helper, not the outer app, and the resolver returns the same plist for all four paths (one-off macOS 26.6.2 runner, 2026-10-30, #45). `Bundle(path:)` returns nil for any file path, so Apple offers no rule for a non-executable file inside a bundle; the innermost `.app` is this package's choice there.
 - Binary and XML are routed by the `bplist00` magic. XML is UTF-8-decoded before `PlistParser.parseXml`, because the auto-detecting entrypoint mangles multi-byte UTF-8 such as `©` (`MacOSInfoPlistReader._load` comment). Still true at `plist_parser` 0.3.0: `PlistParser.parseBytes` decodes XML with `String.fromCharCodes`, and `©` comes back as `Â©` (run 2026-10-30, Dart 3.13.7).
-- `readBundleIdentifier` returns `CFBundleIdentifier` through the same `_load`: `null` when the plist cannot be read, the key is absent or the value is not a string, and `''` only when the bundle states it empty. Unlike `readMetadata`, it keeps absent and empty apart, which is the distinction #48 asks the metadata fields for.
-- Field map: `version` ← `CFBundleShortVersionString`, `productName` ← `CFBundleName`, `fileDescription` ← `CFBundleGetInfoString`, `legalCopyright` ← `NSHumanReadableCopyright`, `originalFilename` ← `CFBundleExecutable`, `companyName` ← `''` (`readMetadata`).
-- A value that is not a string reads as `''` (`_string`).
+- `readBundleIdentifier` returns `CFBundleIdentifier` through the same `_load`: `null` when the plist cannot be read, the key is absent or the value is not a string, and `''` only when the bundle states it empty.
+- Field map: `version` ← `CFBundleShortVersionString`, `productName` ← `CFBundleName`, `fileDescription` ← `CFBundleGetInfoString`, `legalCopyright` ← `NSHumanReadableCopyright`, `originalFilename` ← `CFBundleExecutable`, `companyName` ← `null`, since `Info.plist` has no equivalent key (`readMetadata`).
+- An absent key and a value that is not a string both read as `null`, in `readMetadata`, `readVersion` and `readBundleIdentifier` alike (`_string`, ADR-0006). `version` never falls back to `CFBundleVersion`.
 - Input bound: the whole plist file is read (`readAsBytesSync`), and nothing caps its size.
 
 ## Code
@@ -32,7 +32,7 @@ From the source:
 ## Cross-cutting invariants
 - [Version is as the source states it](../invariant/version-is-as-the-source-states-it.md)
 - [Metadata key set](../invariant/metadata-key-set.md)
-- [Absent reads as empty](../invariant/absent-reads-as-empty.md)
+- [Absent reads as null](../invariant/absent-reads-as-null.md)
 
 ## Blast radius
 - [Metadata model](metadata-model.md): the map keys are string literals that must equal the enum's.
@@ -41,4 +41,3 @@ From the source:
 
 ## Known holes / open
 - **Only `.app` bundles are recognised.** Inside an app, a `.appex` and a `.framework` (or any path within them) resolve to the enclosing `.app`'s plist, where macOS names the `.appex` itself as the bundle (`Bundle.main` of its executable) and `Bundle(path:)` opens the framework with its own identifier; measured on a macOS 26.6.2 runner, 2026-10-30. Outside an app such a path has no `.app` segment, so it is treated as a bundle root and gets `Contents/Info.plist` appended, which is wrong for a versioned framework, whose plist is under `Versions/<v>/Resources/`.
-- **A non-string value reads as `''`** (`_string`), or `null` from `readVersion` and `readBundleIdentifier`, so it cannot be told from an absent key. Tracked: #48.
