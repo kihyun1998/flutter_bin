@@ -101,11 +101,20 @@ flutter_bin extracts the following metadata from binary files:
 | Field | Description | Windows Source | macOS Source |
 |-------|-------------|----------------|--------------|
 | version | The version as the file states it (e.g., 10.0.26100.9711 on Windows, 3.1.4 on macOS) | Fixed file version from VS_FIXEDFILEINFO (major.minor.build.revision) | CFBundleShortVersionString, unchanged |
-| productName | The product name | ProductName | CFBundleName |
-| fileDescription | Description of the file | FileDescription | CFBundleGetInfoString |
+| productName | The product name | ProductName | CFBundleName (the bundle's short name, not CFBundleDisplayName) |
+| fileDescription | Description of the file | FileDescription | CFBundleGetInfoString (obsolete key; most bundles do not set it) |
 | legalCopyright | Copyright information | LegalCopyright | NSHumanReadableCopyright |
-| originalFilename | Original name of the file | OriginalFilename | CFBundleExecutable |
+| originalFilename | Original name of the file | OriginalFilename | CFBundleExecutable (the name of the bundle's executable) |
 | companyName | Company or developer name | CompanyName | Not typically available |
+
+On macOS each field is the nearest `Info.plist` key, and three of them do not mean
+quite what the field name says: `CFBundleName` is the bundle's short name (Finder may
+show `CFBundleDisplayName` instead), `CFBundleGetInfoString` is an obsolete key that
+few current bundles set, and `CFBundleExecutable` is the executable's name inside the
+bundle rather than the name the file was built under. Values come from the base
+`Info.plist`; localized values in `Contents/Resources/<lang>.lproj/InfoPlist.strings`
+are not read. On Windows the OS view follows MUI and can return localized strings, so
+the two platforms can differ for the same product.
 
 ## Two Views of a Windows Binary
 
