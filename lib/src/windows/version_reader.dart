@@ -37,7 +37,7 @@ const int _invalidFileAttributes = 0xFFFFFFFF;
 // [BinaryFileMetadata] to the resource key queried on Windows. Order and set
 // match the C++ plugin's `GetBinaryFileMetadata`.
 const Map<String, String> _metadataStringFields = {
-  'productTitle': 'ProductName',
+  'productName': 'ProductName',
   'fileDescription': 'FileDescription',
   'legalCopyright': 'LegalCopyright',
   'originalFilename': 'OriginalFilename',
