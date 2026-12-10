@@ -84,13 +84,16 @@ class WindowsVersionReader {
     });
   }
 
-  Map<String, String?> readMetadata(String filePath) {
+  /// Returns the metadata map. Empty when the file is missing or carries no
+  /// version resource; individual absent string fields default to `''`.
+  Map<String, String> readMetadata(String filePath) {
     return using((Arena arena) {
-      final metadata = <String, String?>{};
+      final metadata = <String, String>{};
       final block = _loadVersionInfo(filePath, arena);
       if (block == nullptr) return metadata;
 
-      metadata['version'] = _queryFixedFileInfo(block, arena);
+      final version = _queryFixedFileInfo(block, arena);
+      if (version != null) metadata['version'] = version;
 
       _metadataStringFields.forEach((outKey, resourceKey) {
         metadata[outKey] = _queryString(block, resourceKey, arena);
@@ -134,7 +137,10 @@ class WindowsVersionReader {
     return formatFullVersion(info.dwFileVersionMS, info.dwFileVersionLS);
   }
 
-  String? _queryString(Pointer<Void> block, String key, Arena arena) {
+  // Reads a named string, trying the default `040904B0` block first and then
+  // every translation advertised in `\VarFileInfo\Translation`. Returns `''`
+  // when the string is absent under any translation.
+  String _queryString(Pointer<Void> block, String key, Arena arena) {
     final direct =
         _queryStringSubBlock(block, stringFileInfoSubBlock(key: key), arena);
     if (direct != null) return direct;
@@ -146,7 +152,7 @@ class WindowsVersionReader {
     if (_verQueryValue(block, translation, bufferOut, lenOut) == 0 ||
         bufferOut.value == nullptr ||
         lenOut.value == 0) {
-      return null;
+      return '';
     }
 
     // Each entry is two 16-bit words: language id, then code page.
@@ -163,18 +169,21 @@ class WindowsVersionReader {
       );
       if (value != null) return value;
     }
-    return null;
+    return '';
   }
 
+  // Runs a single VerQueryValue for a string sub-block. Returns null when the
+  // sub-block is absent so the caller can try the next translation.
   String? _queryStringSubBlock(
       Pointer<Void> block, String subBlock, Arena arena) {
     final subBlockPtr = subBlock.toNativeUtf16(allocator: arena);
     final bufferOut = arena<Pointer<Void>>();
     final lenOut = arena<Uint32>();
-    if (_verQueryValue(block, subBlockPtr, bufferOut, lenOut) == 0) {
+    if (_verQueryValue(block, subBlockPtr, bufferOut, lenOut) == 0 ||
+        bufferOut.value == nullptr ||
+        lenOut.value == 0) {
       return null;
     }
-    if (bufferOut.value == nullptr || lenOut.value == 0) return '';
     return bufferOut.value.cast<Utf16>().toDartString();
   }
 }
