@@ -36,4 +36,4 @@ From the files:
 - [Platform dispatch](platform-dispatch.md), [PE image view](pe-image-view.md) and [macOS Info.plist](macos-info-plist.md): they own the three exported libraries, so any change to their public symbols is a release decision.
 
 ## Known holes / open
-**None.**
+- **3.2.0 (unreleased) cannot ship from this branch as it is.** The branch already holds #37's breaking change (14e117a), so publishing 3.2.0 means cutting a release without it; how and from where is not decided. Tracked: #58.
