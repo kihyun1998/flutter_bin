@@ -1,7 +1,7 @@
 PODS:
   - file_picker (0.0.1):
     - FlutterMacOS
-  - flutter_bin (0.0.1):
+  - flutter_bin (1.1.0):
     - FlutterMacOS
   - FlutterMacOS (1.0.0)
 
@@ -19,10 +19,10 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral
 
 SPEC CHECKSUMS:
-  file_picker: e716a70a9fe5fd9e09ebc922d7541464289443af
-  flutter_bin: c3a5c0a23c6f3e1309f5000fd54593da465191ad
-  FlutterMacOS: 8f6f14fa908a6fb3fba0cd85dbd81ec4b251fb24
+  file_picker: 7584aae6fa07a041af2b36a2655122d42f578c1a
+  flutter_bin: 63a2964741e5f13d478b2ed34ec1d2246842401b
+  FlutterMacOS: d0db08ddef1a9af05a5ec4b724367152bb0500b1
 
-PODFILE CHECKSUM: 236401fc2c932af29a9fcf0e97baeeb2d750d367
+PODFILE CHECKSUM: 9ebaf0ce3d369aaa26a9ea0e159195ed94724cf3
 
 COCOAPODS: 1.16.2
